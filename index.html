@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Puzzle</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;text-align:center;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;min-height:100vh;padding:25px
+}
+.container{
+  max-width:500px;margin:auto;background:white;color:#222;
+  padding:25px;border-radius:20px;box-shadow:0 10px 30px #0005
+}
+h1{margin-top:0;color:#667eea}
+.info{
+  display:flex;justify-content:space-around;
+  background:#f1f1f1;padding:12px;border-radius:10px;margin:15px 0
+}
+#puzzle{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;max-width:330px;margin:20px auto
+}
+.tile{
+  height:100px;border:0;border-radius:12px;
+  background:#667eea;color:white;font-size:30px;
+  font-weight:bold;cursor:pointer
+}
+.empty{background:#ddd;cursor:default}
+button.control{
+  padding:12px 20px;border:0;border-radius:10px;
+  background:#764ba2;color:white;font-weight:bold;cursor:pointer;
+  margin:5px
+}
+#message{font-weight:bold;color:#764ba2}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>🧩 Puzzle Game</h1>
+
+  <div class="info">
+    <span>⭐ Skor: <b id="score">0</b></span>
+    <span>👣 Langkah: <b id="moves">0</b></span>
+    <span>⏱️ <b id="time">0</b>s</span>
+  </div>
+
+  <div id="puzzle"></div>
+
+  <button class="control" onclick="shuffle()">🔀 Acak</button>
+  <button class="control" onclick="newGame()">🔄 Game Baru</button>
+
+  <p id="message">Susun angka 1 sampai 8!</p>
+</div>
+
+<script>
+let board, moves=0, score=0, time=0, timer;
+
+function newGame(){
+  clearInterval(timer);
+  board=[1,2,3,4,5,6,7,8,0];
+  moves=0; time=0; score=0;
+  shuffle();
+  timer=setInterval(()=>{
+    time++;
+    document.getElementById("time").textContent=time;
+  },1000);
+}
+
+function shuffle(){
+  board=[1,2,3,4,5,6,7,8,0];
+
+  // Acak dengan melakukan gerakan valid
+  for(let i=0;i<150;i++){
+    let empty=board.indexOf(0);
+    let possible=getMoves(empty);
+    let random=possible[Math.floor(Math.random()*possible.length)];
+    [board[empty],board[random]]=[board[random],board[empty]];
+  }
+
+  moves=0;
+  score=0;
+  render();
+}
+
+function getMoves(pos){
+  let result=[];
+  let row=Math.floor(pos/3);
+  let col=pos%3;
+
+  if(row>0) result.push(pos-3);
+  if(row<2) result.push(pos+3);
+  if(col>0) result.push(pos-1);
+  if(col<2) result.push(pos+1);
+
+  return result;
+}
+
+function move(pos){
+  let empty=board.indexOf(0);
+  if(!getMoves(empty).includes(pos)) return;
+
+  [board[empty],board[pos]]=[board[pos],board[empty]];
+  moves++;
+  score=Math.max(0,1000-moves*10);
+
+  render();
+  checkWin();
+}
+
+function render(){
+  let puzzle=document.getElementById("puzzle");
+  puzzle.innerHTML="";
+
+  board.forEach((num,i)=>{
+    let tile=document.createElement("button");
+    tile.className="tile"+(num===0?" empty":"");
+    tile.textContent=num===0?"":num;
+    tile.onclick=()=>move(i);
+    puzzle.appendChild(tile);
+  });
+
+  document.getElementById("moves").textContent=moves;
+  document.getElementById("score").textContent=score;
+}
+
+function checkWin(){
+  if(board.join(",")==="1,2,3,4,5,6,7,8,0"){
+    clearInterval(timer);
+    score+=500;
+    document.getElementById("score").textContent=score;
+    document.getElementById("message").textContent=
+      "🎉 Selamat! Puzzle berhasil diselesaikan!";
+  }
+}
+
+newGame();
+</script>
+</body>
+</html>
